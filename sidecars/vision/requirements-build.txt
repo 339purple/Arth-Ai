@@ -1,0 +1,7 @@
+# Contributor build environment; never installed on customer machines.
+paddleocr==3.7.0
+paddlepaddle==3.3.1
+paddlex[ocr-core]==3.7.2
+# PaddleX's supported OpenCV build; do not install a second cv2 distribution.
+opencv-contrib-python==4.10.0.84
+pyinstaller==6.22.3

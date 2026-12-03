@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            architecture: arm64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            architecture: x64
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            architecture: x64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            architecture: x64
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Set up Dummy Key for Updater
+        if: env.TAURI_SIGNING_PRIVATE_KEY == ''
+        # This provides a temporary dummy key just so the build doesn't fail. 
+        # When you're ready for production auto-updates, you'll put your real key in GitHub Secrets!
+        run: echo "TAURI_SIGNING_PRIVATE_KEY=dW50cnVzdGVkIGNvbW1lbnQ6IHRhdXJpIGtleSBidWlsdGluCndSWWtjUEw4ckEydGFZcmJ0NzdRSEg5aWZ1c05nczhkT0RjNnpWOFZTRjVnSWxONmJ6eXZvSTJHT251L2swRGJjOElhMldCWDg1eW1CenFPM0I2MWh3PT0K" >> $GITHUB_ENV
+        shell: bash
+
+      - name: Build and Release Tauri app
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY || env.TAURI_SIGNING_PRIVATE_KEY }}
+        with:
+          tagName: app-v__VERSION__
+          releaseName: 'Arthai v__VERSION__'
+          releaseBody: 'See the assets to download this version and install.'
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.os == 'macos-latest' && format('--target {0}', matrix.target) || '' }}

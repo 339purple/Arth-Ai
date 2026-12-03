@@ -1,0 +1,49 @@
+[package]
+name = "arthai"
+version = "0.1.3"
+description = "Private, local-first desktop AI"
+authors = ["Arthai"]
+edition = "2021"
+
+[lib]
+name = "arthai_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+embed-resource = "3.0.11"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-store = "2"
+tauri-plugin-updater = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["process", "time", "sync", "io-util", "macros", "fs"] }
+tokio-util = "0.7"
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+futures-util = "0.3"
+rusqlite = { version = "0.32", features = ["bundled"] }
+sqlite-vec = "=0.1.9"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+hex = "0.4"
+url = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+dirs = "6"
+sysinfo = "0.37"
+fs2 = "0.4"
+lopdf = { version = "=0.45.0", default-features = false }
+zip = { version = "=4.6.1", default-features = false, features = ["deflate"] }
+quick-xml = "=0.42.0"
+
+[target.'cfg(windows)'.dependencies]
+wmi = "0.15"
+
+[dev-dependencies]
+tempfile = "3"
